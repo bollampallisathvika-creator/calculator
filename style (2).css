@@ -1,0 +1,297 @@
+/* ── Reset & Base ─────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:          #0a0a12;
+  --surface:     rgba(255,255,255,0.04);
+  --surface-h:   rgba(255,255,255,0.08);
+  --border:      rgba(255,255,255,0.08);
+  --border-h:    rgba(255,255,255,0.18);
+
+  --num-bg:      rgba(255,255,255,0.06);
+  --num-bg-h:    rgba(255,255,255,0.12);
+  --num-text:    #f0eeff;
+
+  --util-bg:     rgba(180,160,255,0.10);
+  --util-bg-h:   rgba(180,160,255,0.20);
+  --util-text:   #c4b5fd;
+
+  --op-bg:       rgba(99,102,241,0.20);
+  --op-bg-h:     rgba(99,102,241,0.35);
+  --op-bg-act:   rgba(99,102,241,0.55);
+  --op-text:     #a5b4fc;
+  --op-text-act: #fff;
+
+  --eq-from:     #6366f1;
+  --eq-to:       #a855f7;
+  --eq-text:     #fff;
+
+  --display-bg:  rgba(0,0,0,0.35);
+  --expr-text:   rgba(255,255,255,0.35);
+  --main-text:   #ffffff;
+
+  --brand-text:  rgba(255,255,255,0.15);
+
+  --radius-btn:  14px;
+  --radius-calc: 28px;
+  --radius-disp: 18px;
+
+  --font-display: 'DM Mono', monospace;
+  --font-brand:   'Syne', sans-serif;
+
+  --shadow-calc:
+    0 40px 80px rgba(0,0,0,0.6),
+    0 0 0 1px rgba(255,255,255,0.06),
+    inset 0 1px 0 rgba(255,255,255,0.10);
+}
+
+/* ── Body & Scene ─────────────────────────────────────── */
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: var(--font-display);
+}
+
+/* ── Animated background orbs ─────────────────────────── */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+.orb1 {
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, #6366f1, transparent 70%);
+  top: -160px; left: -160px;
+  animation-duration: 16s;
+}
+.orb2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, #a855f7, transparent 70%);
+  bottom: -120px; right: -120px;
+  animation-duration: 12s;
+  animation-direction: alternate-reverse;
+}
+.orb3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, #3b82f6, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.15;
+  animation-duration: 20s;
+}
+
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(30px, 40px) scale(1.08); }
+}
+
+/* ── Scene wrapper ────────────────────────────────────── */
+.scene {
+  position: relative;
+  z-index: 10;
+  animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.88) translateY(24px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+/* ── Calculator shell ─────────────────────────────────── */
+.calc {
+  width: 340px;
+  background: rgba(12,12,24,0.72);
+  backdrop-filter: blur(40px) saturate(160%);
+  -webkit-backdrop-filter: blur(40px) saturate(160%);
+  border-radius: var(--radius-calc);
+  border: 1px solid var(--border);
+  padding: 1.5rem 1.5rem 1.25rem;
+  box-shadow: var(--shadow-calc);
+}
+
+/* ── Brand label ──────────────────────────────────────── */
+.brand {
+  font-family: var(--font-brand);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  color: var(--brand-text);
+  text-align: center;
+  margin-bottom: 1.1rem;
+}
+
+/* ── Display ──────────────────────────────────────────── */
+.display {
+  background: var(--display-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-disp);
+  padding: 1rem 1.25rem 1.1rem;
+  margin-bottom: 1.25rem;
+  text-align: right;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.display .expr {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--expr-text);
+  letter-spacing: 0.02em;
+  min-height: 16px;
+  transition: opacity 0.2s;
+  word-break: break-all;
+}
+
+.display .main {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 300;
+  color: var(--main-text);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  word-break: break-all;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.display .main.pop {
+  animation: numPop 0.15s ease;
+}
+@keyframes numPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+/* ── Button grid ──────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* ── Base button ──────────────────────────────────────── */
+.btn {
+  height: 66px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 400;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.08s ease,
+    box-shadow 0.15s ease;
+  position: relative;
+  overflow: hidden;
+  outline: none;
+}
+
+/* ripple layer */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255,255,255,0.08);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.btn:active::after { opacity: 1; }
+.btn:active { transform: scale(0.93); }
+
+/* ── Number buttons ───────────────────────────────────── */
+.btn.num {
+  background: var(--num-bg);
+  color: var(--num-text);
+}
+.btn.num:hover {
+  background: var(--num-bg-h);
+  border-color: var(--border-h);
+  box-shadow: 0 4px 20px rgba(99,102,241,0.08);
+}
+
+/* ── Utility buttons (C, ±, %) ───────────────────────── */
+.btn.util {
+  background: var(--util-bg);
+  color: var(--util-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.btn.util:hover {
+  background: var(--util-bg-h);
+  border-color: rgba(196,181,253,0.25);
+}
+
+/* ── Operator buttons ─────────────────────────────────── */
+.btn.op {
+  background: var(--op-bg);
+  color: var(--op-text);
+  border-color: rgba(99,102,241,0.25);
+  font-size: 22px;
+}
+.btn.op:hover {
+  background: var(--op-bg-h);
+  border-color: rgba(99,102,241,0.4);
+  box-shadow: 0 4px 24px rgba(99,102,241,0.2);
+}
+.btn.op.active {
+  background: var(--op-bg-act);
+  color: var(--op-text-act);
+  border-color: rgba(99,102,241,0.6);
+  box-shadow: 0 0 0 2px rgba(99,102,241,0.35), 0 4px 24px rgba(99,102,241,0.3);
+}
+
+/* ── Equals button ────────────────────────────────────── */
+.btn.eq {
+  background: linear-gradient(135deg, var(--eq-from), var(--eq-to));
+  color: var(--eq-text);
+  border-color: transparent;
+  font-size: 24px;
+  font-weight: 500;
+  box-shadow:
+    0 4px 24px rgba(99,102,241,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+  transition: box-shadow 0.15s, transform 0.08s, filter 0.15s;
+}
+.btn.eq:hover {
+  filter: brightness(1.12);
+  box-shadow:
+    0 6px 32px rgba(99,102,241,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn.eq:active { transform: scale(0.93); }
+
+/* ── Wide 0 button ────────────────────────────────────── */
+.btn.wide {
+  grid-column: span 2;
+  text-align: left;
+  padding-left: 1.35rem;
+}
+
+/* ── Keyboard hint ────────────────────────────────────── */
+.kbd-hint {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.15);
+  margin-top: 1rem;
+  font-family: var(--font-brand);
+}
